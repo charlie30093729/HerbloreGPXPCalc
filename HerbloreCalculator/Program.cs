@@ -20,7 +20,9 @@ namespace HerbloreCalculator
         private static readonly List<(int Id, string Name)> TrackedItems = new()
         {
             (24777, "Blood shard"),
-            // Add more: (12934, "Zulrah's scales"), ...
+            (12932, "Magic Fang"),
+            (12922, "Tanzanite Fang"),
+            (12927, "Serpentine Visage"),
         };
 
         // Potions to report
