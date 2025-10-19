@@ -32,6 +32,7 @@ namespace HerbloreCalculator
 
         // Vyrewatch defaults
         private const int VyreDefaultKillsPerHour = 100;
+        
 
         static async Task Main(string[] args)
         {
@@ -98,6 +99,9 @@ namespace HerbloreCalculator
                 // 5) Vyrewatch Sentinels section (EV using selected drops + hourly supplies)
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour; // adjust if you want
                 Vyrewatch.DisplayReport(prices);
+
+                Zulrah.KillsPerHour = 33; 
+                Zulrah.DisplayReport(prices);
 
                 // 6) Wait with hotkeys
                 Console.WriteLine($"Next update in {RefreshSeconds} seconds...  (press 1/2/3/R/Q)");
