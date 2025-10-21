@@ -1,7 +1,7 @@
 Herblore Calculator for Old School RuneScape
 A C# console application that pulls live Grand Exchange price data from the OSRS Wiki API to calculate potion crafting costs, profit margins, XP per hour, and more,all in real time.
 
-✨ Features
+ Features
 Live OSRS Market Data – Fetches up-to-date high/low prices for any item via the OSRS Wiki API.
 
 Potion Profit & XP Calculator – Calculates cost per potion, GP/XP, GP/hour, and profit to target XP.
@@ -26,7 +26,7 @@ Add or remove potions by modifying the potions list in Program.cs.
 
 Add any item IDs you want to track in the TrackedItems list.
 
-📜 Version History
+ Version History
 
 v1.9 - Added vyrewatch alt accounts to the application.
 
