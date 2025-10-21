@@ -26,12 +26,14 @@ namespace HerbloreCalculator.Services
         private const int ExtendedSuperAntifire4Id = 22209; // Extended super antifire(4)
         private const int SaradominBrew4Id = 6685;          // Saradomin brew(4)
 
-        private const int PrayerPotionsPerHr = 6;
-        private const int SuperRestoresPerHr = 4;
+        private const int PrayerPotionsPerHr = 12;
+        private const int SuperRestoresPerHr = 0;
         private const int DivineSuperCombatsPerHr = 3;
-        private const int StaminaPotionsPerHr = 3;
-        private const int AntifiresPerHr = 2;               // 12 minutes per dose
-        private const int SaradominBrewsPerHr = 12;
+        private const int StaminaPotionsPerHr = 0;
+        private const int AntifiresPerHr = 3;               // 12 minutes per dose
+        private const int SaradominBrewsPerHr = 0;
+        private const int AnglerfishId = 13441;
+        private const int AnglerfishPerHr = 112;
 
         // ---------- Item IDs ----------
         private const int SuperiorDragonBonesId = 22124;
@@ -166,6 +168,7 @@ namespace HerbloreCalculator.Services
             double staminaPrice = Mid(prices, StaminaPotion4Id);
             double antifirePrice = Mid(prices, ExtendedSuperAntifire4Id);
             double brewPrice = Mid(prices, SaradominBrew4Id);
+            double AnglerfishPrice = Mid(prices, AnglerfishId);
 
             double suppliesPerHour =
                 (prayerPrice * PrayerPotionsPerHr) +
@@ -173,7 +176,8 @@ namespace HerbloreCalculator.Services
                 (combatPrice * DivineSuperCombatsPerHr) +
                 (staminaPrice * StaminaPotionsPerHr) +
                 (antifirePrice * AntifiresPerHr) +
-                (brewPrice * SaradominBrewsPerHr);
+                (brewPrice * SaradominBrewsPerHr) +
+                (AnglerfishPrice * AnglerfishPerHr);
 
             // Profit
             const double geTax = 0.02;
