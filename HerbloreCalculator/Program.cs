@@ -102,8 +102,11 @@ namespace HerbloreCalculator
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour; // adjust if you want
                 Vyrewatch.DisplayReport(prices);
 
-                Zulrah.KillsPerHour = 33; 
+                Zulrah.KillsPerHour = 33;
                 Zulrah.DisplayReport(prices);
+
+                Vorkath.KillsPerHour = 30;
+                Vorkath.DisplayReport(prices);
 
                 // 6) Wait with hotkeys
                 Console.WriteLine($"Next update in {RefreshSeconds} seconds...  (press 1/2/3/R/Q)");
