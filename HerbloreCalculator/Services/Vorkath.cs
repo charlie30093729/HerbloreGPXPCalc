@@ -7,28 +7,30 @@ namespace HerbloreCalculator.Services
 {
     /// <summary>
     /// Vorkath EV tracker:
-    /// - Uses a curated subset of Vorkath's unique + regular drops
-    /// - Prices fetched via PriceFetcher (pass latest price map in)
-    /// - Subtracts an hourly supply loadout geared toward ranging setups
-    /// - KPH and account count configurable from consumers
+    /// - Uses the same aligned console output helpers as the other boss reports
+    /// - Pulls live prices via PriceFetcher
+    /// - Includes guaranteed bones/hide, the rare unique table, and two rolls on the main loot table
+    /// - Subtracts an hourly supply loadout tuned for a dragon hunter lance melee setup
     /// </summary>
     public static class Vorkath
     {
         // ---------- Config ----------
-        public static int KillsPerHour = 30; // adjust to your pace
+        public static int KillsPerHour = 32; // adjust to your actual pace
         public static int AccountsRun = 1;
 
-        // Supplies per hour (edit for your preferred setup)
+        // Supplies per hour tuned for a melee dragon hunter lance setup
         private const int PrayerPot4Id = 2434;              // Prayer potion(4)
         private const int SuperRestore4Id = 3024;           // Super restore(4)
-        private const int RangingPotion4Id = 2444;          // Ranging potion(4)
+        private const int DivineSuperCombat4Id = 23685;     // Divine super combat potion(4)
+        private const int StaminaPotion4Id = 12625;         // Stamina potion(4)
         private const int ExtendedSuperAntifire4Id = 22209; // Extended super antifire(4)
         private const int SaradominBrew4Id = 6685;          // Saradomin brew(4)
 
-        private const int PrayerPotionsPerHr = 8;
+        private const int PrayerPotionsPerHr = 6;
         private const int SuperRestoresPerHr = 4;
-        private const int RangingPotionsPerHr = 2;
-        private const int AntifiresPerHr = 1;               // 1 dose = 12 minutes, tweak if needed
+        private const int DivineSuperCombatsPerHr = 3;
+        private const int StaminaPotionsPerHr = 3;
+        private const int AntifiresPerHr = 2;               // 12 minutes per dose
         private const int SaradominBrewsPerHr = 12;
 
         // ---------- Item IDs ----------
@@ -38,18 +40,19 @@ namespace HerbloreCalculator.Services
         private const int JarOfDecayId = 21960;
         private const int DraconicVisageId = 11286;
         private const int SkeletalVisageId = 24266;
-        private const int WrathTalismanId = 22121;
-        private const int DragonBoltsUnfId = 21905;
-        private const int DragonstoneBoltsEId = 9244;
-        private const int OnyxBoltTipsId = 9194;
+
         private const int WrathRuneId = 21880;
         private const int DeathRuneId = 560;
         private const int ChaosRuneId = 562;
         private const int SoulRuneId = 566;
+        private const int BloodRuneId = 565;
+
+        private const int DragonBoltsUnfId = 21905;
+        private const int DragonstoneBoltsEId = 9244;
+        private const int OnyxBoltTipsId = 9194;
         private const int DragonArrowtipsId = 11237;
         private const int RuneDartId = 811;
-        private const int RunePlatebodyId = 1127;
-        private const int RuneKiteshieldId = 1201;
+
         private const int RuniteOreId = 451;
         private const int AdamantiteOreId = 447;
         private const int CoalId = 453;
@@ -57,44 +60,62 @@ namespace HerbloreCalculator.Services
         private const int DragonBonesId = 536;
         private const int SnapdragonId = 3000;
         private const int TorstolId = 219;
+        private const int BattlestaffId = 1391;
+        private const int RunePlatebodyId = 1127;
+        private const int RuneKiteshieldId = 1201;
+        private const int Rune2HSwordId = 1319;
+        private const int WrathTalismanId = 22121;
+        private const int DragonstoneId = 1631;
+        private const int RawMantaRayId = 389;
+        private const int RawSharkId = 383;
 
-        // ---------- Drop probabilities (per kill) ----------
-        private static readonly Dictionary<int, Drop> Drops = new()
+        private record GuaranteedDrop(int ItemId, string Name, double AvgQuantity);
+        private record RareDrop(int ItemId, string Name, double ProbabilityPerKill, double AvgQuantity);
+        private record WeightedDrop(int ItemId, string Name, double AvgQuantity, double Weight);
+
+        private static readonly GuaranteedDrop[] GuaranteedDrops =
         {
-            // Guaranteed materials
-            { SuperiorDragonBonesId, new Drop("Superior dragon bones", 1.0, 2) },
-            { VorkathHideId,         new Drop("Vorkath's dragonhide", 1.0, 2) },
+            new(SuperiorDragonBonesId, "Superior dragon bones", 2),
+            new(VorkathHideId, "Vorkath's dragonhide", 2),
+        };
 
-            // Rare uniques
-            { DragonboneNecklaceId, new Drop("Dragonbone necklace", 1.0/1000.0, 1) },
-            { JarOfDecayId,         new Drop("Jar of decay",        1.0/3000.0, 1) },
-            { DraconicVisageId,     new Drop("Draconic visage",     1.0/5000.0, 1) },
-            { SkeletalVisageId,     new Drop("Skeletal visage",     1.0/5000.0, 1) },
+        private static readonly RareDrop[] RareDrops =
+        {
+            new(DragonboneNecklaceId, "Dragonbone necklace", 1.0 / 1000.0, 1),
+            new(JarOfDecayId, "Jar of decay", 1.0 / 3000.0, 1),
+            new(DraconicVisageId, "Draconic visage", 1.0 / 5000.0, 1),
+            new(SkeletalVisageId, "Skeletal visage", 1.0 / 5000.0, 1),
+        };
 
-            // Accessory / tertiary drops
-            { WrathTalismanId,      new Drop("Wrath talisman",      TableProbability(2), 1) },
-            { DragonBoltsUnfId,     new Drop("Dragon bolts (unf)",  TableProbability(3), 10) },
-            { DragonstoneBoltsEId,  new Drop("Dragonstone bolts (e)",TableProbability(3), 12) },
-            { OnyxBoltTipsId,       new Drop("Onyx bolt tips",      TableProbability(2), 10) },
-
-            // Rune drops
-            { WrathRuneId,          new Drop("Wrath rune",          TableProbability(3), 30) },
-            { DeathRuneId,          new Drop("Death rune",          TableProbability(7), 300) },
-            { ChaosRuneId,          new Drop("Chaos rune",          TableProbability(7), 300) },
-            { SoulRuneId,           new Drop("Soul rune",           TableProbability(7), 150) },
-
-            // Resources
-            { RuniteOreId,          new Drop("Runite ore",          TableProbability(3), 3) },
-            { AdamantiteOreId,      new Drop("Adamantite ore",      TableProbability(3), 20) },
-            { CoalId,               new Drop("Coal",                TableProbability(3), 150) },
-            { MagicLogsId,          new Drop("Magic logs",          TableProbability(3), 50) },
-            { DragonBonesId,        new Drop("Dragon bones",        TableProbability(3), 20) },
-            { SnapdragonId,         new Drop("Snapdragon",          TableProbability(3), 10) },
-            { TorstolId,            new Drop("Torstol",            TableProbability(3), 10) },
-            { DragonArrowtipsId,    new Drop("Dragon arrowtips",    TableProbability(3), 25) },
-            { RuneDartId,           new Drop("Rune dart",           TableProbability(3), 80) },
-            { RunePlatebodyId,      new Drop("Rune platebody",      TableProbability(2), 1) },
-            { RuneKiteshieldId,     new Drop("Rune kiteshield",     TableProbability(2), 1) },
+        // Main drop table → 2 rolls per kill; weights are relative and sum to 127 here.
+        private const int MainTableRolls = 2;
+        private static readonly WeightedDrop[] MainTableDrops =
+        {
+            new(DeathRuneId, "Death rune", 150, 7),
+            new(ChaosRuneId, "Chaos rune", 250, 7),
+            new(BloodRuneId, "Blood rune", 100, 7),
+            new(SoulRuneId, "Soul rune", 150, 6),
+            new(WrathRuneId, "Wrath rune", 100, 6),
+            new(DragonBoltsUnfId, "Dragon bolts (unf)", 60, 6),
+            new(DragonstoneBoltsEId, "Dragonstone bolts (e)", 12, 5),
+            new(OnyxBoltTipsId, "Onyx bolt tips", 10, 4),
+            new(DragonArrowtipsId, "Dragon arrowtips", 30, 6),
+            new(RuneDartId, "Rune dart", 60, 6),
+            new(RuniteOreId, "Runite ore", 3, 5),
+            new(AdamantiteOreId, "Adamantite ore", 18, 6),
+            new(CoalId, "Coal", 200, 6),
+            new(MagicLogsId, "Magic logs", 50, 5),
+            new(DragonBonesId, "Dragon bones", 30, 6),
+            new(SnapdragonId, "Snapdragon", 8, 5),
+            new(TorstolId, "Torstol", 6, 5),
+            new(BattlestaffId, "Battlestaff", 8, 4),
+            new(RunePlatebodyId, "Rune platebody", 1, 4),
+            new(RuneKiteshieldId, "Rune kiteshield", 1, 4),
+            new(Rune2HSwordId, "Rune 2h sword", 1, 3),
+            new(WrathTalismanId, "Wrath talisman", 1, 3),
+            new(DragonstoneId, "Dragonstone", 6, 3),
+            new(RawMantaRayId, "Raw manta ray", 35, 4),
+            new(RawSharkId, "Raw shark", 50, 4),
         };
 
         private record Drop(string Name, double ProbabilityPerKill, int AvgQuantity);
@@ -103,36 +124,64 @@ namespace HerbloreCalculator.Services
         {
             // ---------- 1) EV from drops ----------
             double evPerKill = 0;
-            foreach (var (id, d) in Drops)
-            {
-                double price = Mid(prices, id);
-                if (price <= 0) continue;
 
-                evPerKill += d.ProbabilityPerKill * d.AvgQuantity * price;
+            // Guaranteed drops
+            foreach (var drop in GuaranteedDrops)
+            {
+                double price = Mid(prices, drop.ItemId);
+                if (price <= 0) continue;
+                evPerKill += drop.AvgQuantity * price;
             }
+
+            // Rare unique table
+            foreach (var drop in RareDrops)
+            {
+                double price = Mid(prices, drop.ItemId);
+                if (price <= 0) continue;
+                evPerKill += drop.ProbabilityPerKill * drop.AvgQuantity * price;
+            }
+
+            // Main drop table (two rolls per kill)
+            double totalWeight = 0;
+            foreach (var drop in MainTableDrops)
+                totalWeight += drop.Weight;
+
+            double perRollEv = 0;
+            foreach (var drop in MainTableDrops)
+            {
+                double price = Mid(prices, drop.ItemId);
+                if (price <= 0 || drop.Weight <= 0) continue;
+
+                double chancePerRoll = drop.Weight / totalWeight;
+                perRollEv += chancePerRoll * drop.AvgQuantity * price;
+            }
+            evPerKill += perRollEv * MainTableRolls;
+
             double dropsGpPerHourGross = evPerKill * KillsPerHour;
 
-            // ---------- 2) Supplies per hour ----------
+            // Supplies per hour
             double prayerPrice = Mid(prices, PrayerPot4Id);
             double restorePrice = Mid(prices, SuperRestore4Id);
-            double rangingPrice = Mid(prices, RangingPotion4Id);
+            double combatPrice = Mid(prices, DivineSuperCombat4Id);
+            double staminaPrice = Mid(prices, StaminaPotion4Id);
             double antifirePrice = Mid(prices, ExtendedSuperAntifire4Id);
             double brewPrice = Mid(prices, SaradominBrew4Id);
 
             double suppliesPerHour =
                 (prayerPrice * PrayerPotionsPerHr) +
                 (restorePrice * SuperRestoresPerHr) +
-                (rangingPrice * RangingPotionsPerHr) +
+                (combatPrice * DivineSuperCombatsPerHr) +
+                (staminaPrice * StaminaPotionsPerHr) +
                 (antifirePrice * AntifiresPerHr) +
                 (brewPrice * SaradominBrewsPerHr);
 
-            // ---------- 3) Profit ----------
-            const double geTax = 0.02; // apply to drop revenue only
+            // Profit
+            const double geTax = 0.02;
             double dropsAfterTaxPerAcct = dropsGpPerHourGross * (1 - geTax);
             double profitPerAccount = dropsAfterTaxPerAcct - suppliesPerHour;
             double profitAllAccounts = profitPerAccount * AccountsRun;
 
-            // ---------- 4) Output ----------
+            // Output formatting (same layout as other boss trackers)
             const int labelW = 28;
             const int opW = 3;
             const int valueW = 15;

@@ -105,7 +105,7 @@ namespace HerbloreCalculator
                 Zulrah.KillsPerHour = 33;
                 Zulrah.DisplayReport(prices);
 
-                Vorkath.KillsPerHour = 30;
+                Vorkath.KillsPerHour = 32; // dragon hunter lance setup baseline
                 Vorkath.DisplayReport(prices);
 
                 // 6) Wait with hotkeys
