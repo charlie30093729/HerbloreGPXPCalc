@@ -28,6 +28,8 @@ Add any item IDs you want to track in the TrackedItems list.
 
  Version History
 
+ v2 - Added Zulrah and Vorkath alt accounts to the application
+
 v1.9 - Added vyrewatch alt accounts to the application.
 
 v1.8 - Flowmode changer to switch between suggested buy/sell offers at different margins.

@@ -118,8 +118,11 @@ namespace HerbloreCalculator.Services
             new(RawSharkId, "Raw shark", 50, 4),
         };
 
+        private record Drop(string Name, double ProbabilityPerKill, int AvgQuantity);
+
         public static void DisplayReport(Dictionary<int, PriceData> prices)
         {
+            // ---------- 1) EV from drops ----------
             double evPerKill = 0;
 
             // Guaranteed drops
@@ -212,6 +215,13 @@ namespace HerbloreCalculator.Services
             if (id <= 0) return 0;
             if (!prices.TryGetValue(id, out var p)) return 0;
             return (p.High + p.Low) / 2.0;
+        }
+
+        private static double TableProbability(int weight, int rolls = 2, double totalWeight = 128.0)
+        {
+            if (weight <= 0) return 0;
+            double single = weight / totalWeight;
+            return 1 - Math.Pow(1 - single, rolls);
         }
     }
 }
