@@ -16,7 +16,7 @@ namespace HerbloreCalculator.Services
     public static class Vyrewatch
     {
         // ---------- Config ----------
-        public static int KillsPerHour = 100;
+        public static int KillsPerHour = 102;
         public static int AccountsRun = 5;
 
         // Supplies per hour (change to taste)

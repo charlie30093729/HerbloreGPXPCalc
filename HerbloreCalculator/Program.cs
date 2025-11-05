@@ -15,7 +15,7 @@ namespace HerbloreCalculator
         private const double TargetXp = 200_000_000;
         private const int RefreshSeconds = 60;
         private const int ChemAmuletId = 21163;
-        private const int VyreDefaultKillsPerHour = 100;
+        private const int VyreDefaultKillsPerHour = 102;
 
         private static readonly List<(int Id, string Name)> TrackedItems = new()
         {
@@ -27,6 +27,7 @@ namespace HerbloreCalculator
         private static readonly List<Potion> Potions = new()
         {
             new Potion("Saradomin brew(3)", 3002, 6693, 6687, 6685, 180.0),
+            new Potion("Super restore(4)", 3004, 223, 3026, 3024, 142.5)
         };
 
         static async Task Main(string[] args)
