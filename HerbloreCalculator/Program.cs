@@ -20,9 +20,10 @@ namespace HerbloreCalculator
         private static readonly List<(int Id, string Name)> TrackedItems = new()
         {
             (24777, "Blood shard"),
-            (22486, "Scythe of Vitur"),
             (12922, "Tanzanite Fang"),
-        };
+            (31996,"Dragon Metal Sheet"),
+            (31406,"Dragon Nails")
+    };
 
         private static readonly List<Potion> Potions = new()
         {
@@ -105,6 +106,9 @@ namespace HerbloreCalculator
                 // 6) Vyrewatch / Zulrah
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour;
                 Vyrewatch.DisplayReport(prices);
+
+                FrostDragon.KillsPerHour = 150;
+                FrostDragon.DisplayReport(prices);
 
                 Zulrah.KillsPerHour = 33;
                 Zulrah.DisplayReport(prices);
