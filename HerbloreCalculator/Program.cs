@@ -22,7 +22,8 @@ namespace HerbloreCalculator
             (24777, "Blood shard"),
             (12922, "Tanzanite Fang"),
             (31996,"Dragon Metal Sheet"),
-            (31406,"Dragon Nails")
+            (31406,"Dragon Nails"),
+            (31916,"Dragon cannonball")
     };
 
         private static readonly List<Potion> Potions = new()
