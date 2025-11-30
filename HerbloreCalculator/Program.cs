@@ -108,7 +108,7 @@ namespace HerbloreCalculator
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour;
                 Vyrewatch.DisplayReport(prices);
 
-                FrostDragon.KillsPerHour = 150;
+                FrostDragon.KillsPerHour = 140;
                 FrostDragon.DisplayReport(prices);
 
                 Zulrah.KillsPerHour = 33;
@@ -171,11 +171,9 @@ namespace HerbloreCalculator
                 var leftToRight = new List<(DateTime Date, double Price)>(hist);
                 leftToRight.Reverse();
 
-                string spark = BuildSparkline(leftToRight.Select(x => x.Price));
                 var latest = hist[0];
 
                 Console.WriteLine($"{Name}  (latest: {latest.Price:N0} gp on {latest.Date:yyyy-MM-dd})");
-                Console.WriteLine($" {spark}");
 
                 foreach (var (d, p) in hist.Take(7))
                     Console.WriteLine($"  {d:yyyy-MM-dd}  {p,12:N0} gp");
@@ -185,26 +183,6 @@ namespace HerbloreCalculator
             Console.ReadKey(intercept: true);
         }
 
-        private static string BuildSparkline(IEnumerable<double> values)
-        {
-            var arr = values.ToArray();
-            if (arr.Length == 0) return "(no data)";
-            double min = arr.Min(), max = arr.Max();
-            if (max <= min) return new string('▅', arr.Length);
-
-            var levels = "▁▂▃▄▅▆▇█".ToCharArray();
-            int n = levels.Length - 1;
-
-            var chars = new char[arr.Length];
-            for (int i = 0; i < arr.Length; i++)
-            {
-                var t = (arr[i] - min) / (max - min);
-                int idx = (int)Math.Round(t * n);
-                if (idx < 0) idx = 0; if (idx > n) idx = n;
-                chars[i] = levels[idx];
-            }
-            return new string(chars);
-        }
 
         private static void InitConsole()
         {
