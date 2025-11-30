@@ -104,12 +104,11 @@ namespace HerbloreCalculator
                 }
                 Console.WriteLine();
 
+                FrostDragon.KillsPerHour = 140;
+                FrostDragon.DisplayReport(prices);
                 // 6) Vyrewatch / Zulrah
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour;
                 Vyrewatch.DisplayReport(prices);
-
-                FrostDragon.KillsPerHour = 140;
-                FrostDragon.DisplayReport(prices);
 
                 Zulrah.KillsPerHour = 33;
                 Zulrah.DisplayReport(prices);
