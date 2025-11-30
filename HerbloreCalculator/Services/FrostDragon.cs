@@ -32,6 +32,7 @@ namespace HerbloreCalculator.Services
         private const int DragonNailsId = 31406;
         private const int RuneCannonballsId = 31914;
         private const int DragonCannonballsId = 31916;
+        private const int RuniteOreId = 451;
 
 
         // ---------- Drop rates (p per kill, avg qty) ----------
@@ -42,6 +43,7 @@ namespace HerbloreCalculator.Services
             { DragonNailsId,     new Drop("Dragon nails",1.0/65.0, 8) },
             { RuneCannonballsId, new Drop("Rune cannonball",1.0/32.5, 27) },
             { DragonCannonballsId,new Drop("Dragon cannonball",1.0/65.0, 16) },
+            { RuniteOreId,       new Drop("Runite ore",1.0/43.3, 1) },
         };
 
         private record Drop(string Name, double ProbabilityPerKill, int AvgQuantity);
