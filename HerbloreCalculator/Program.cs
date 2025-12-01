@@ -23,7 +23,8 @@ namespace HerbloreCalculator
             (12922, "Tanzanite Fang"),
             (31996,"Dragon Metal Sheet"),
             (31406,"Dragon Nails"),
-            (31916,"Dragon cannonball")
+            (31916,"Dragon cannonball"),
+            (20718,"Burnt page")
     };
 
         private static readonly List<Potion> Potions = new()
@@ -104,7 +105,7 @@ namespace HerbloreCalculator
                 }
                 Console.WriteLine();
 
-                FrostDragon.KillsPerHour = 140;
+                FrostDragon.KillsPerHour = FrostDragon.KillsPerHour;
                 FrostDragon.DisplayReport(prices);
                 // 6) Vyrewatch / Zulrah
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour;

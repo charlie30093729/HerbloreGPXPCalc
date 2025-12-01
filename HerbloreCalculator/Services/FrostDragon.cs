@@ -5,27 +5,26 @@ using HerbloreCalculator.Utils;
 
 namespace HerbloreCalculator.Services
 {
-    /// <summary>
-    /// Vyrewatch Sentinels EV tracker:
-    /// - Uses selected drops only (blood shard, addy plate, rune kite, runite bar, rune full helm,
-    ///   runite ore, ranarr seed, onyx bolt tips)
-    /// - Live prices via PriceFetcher (pass price map in)
-    /// - Subtracts hourly supplies (2x Prayer(4) + 2x Super combat(4) by default)
-    /// - KPH and number of accounts are adjustable below
-    /// </summary>
     public static class FrostDragon
     {
         // ---------- Config ----------
-        public static int KillsPerHour = 130;
+        public static int KillsPerHour = 148;
         public static int AccountsRun = 1;
 
-        // Supplies per hour (change to taste)
-        // If PrayerPot4Id (30125 "Prayer Regen(4)") is not a real/priced item, price will read as 0.
-        // Swap to 2434 for Prayer potion(4) if that's what you want to use.
-        private const int PrayerPot4Id = 30125; // "Prayer Regen(4)" (use 2434 for Prayer potion(4))
-        private const int SuperCombat4Id = 2434; // Super combat potion(4)
-        private const int PrayerPotionsPerHr = 2;
-        private const int SuperCombatsPerHr = 5;
+        //supplies
+        private const int PrayerRegnenPot4Id = 30125; // "Prayer Regen(4)" 
+        private const int PrayerPot4Id = 2434; // Prayer potion(4)
+        private const int GoadingPot4Id = 30317; // "Goading(4)"
+        private const int ExtendedSuperAntifire4Id = 22209; // "Extended super antifire(4)"
+        private const int WrathRuneId = 21880; // "Wrath rune"
+        private const int BurntPageId = 20718; // "Burnt page"
+        //per hour
+        private const int PrayerPotionsPerHr = 8;
+        private const int PrayerRegenPotionsPerHr = 4;
+        private const int GoadingPotionsPerHr = 4;
+        private const int ExtendedSuperAntifirePotionsPerHr = 4;
+        private const int CastsPerHour = 1100;
+
 
         // Tracked drop item IDs
         private const int DragonMetalSheetId = 31996;
@@ -62,12 +61,24 @@ namespace HerbloreCalculator.Services
             double dropsGpPerHourGross = evPerKill * KillsPerHour;
 
             // ---------- 2) Supplies per hour ----------
-            double prayerPrice = TryMidPrice(prices, PrayerPot4Id);
-            double scPrice = TryMidPrice(prices, SuperCombat4Id);
+            // Per-item prices
+            double prayerRegenPrice = TryMidPrice(prices, PrayerRegnenPot4Id);
+            double prayerPotPrice = TryMidPrice(prices, PrayerPot4Id);
+            double goadingPrice = TryMidPrice(prices, GoadingPot4Id);
+            double extendedSuperAntifirePrice = TryMidPrice(prices, ExtendedSuperAntifire4Id);
+            double wrathRunePrice = TryMidPrice(prices, WrathRuneId);
+            double burntPagePrice = TryMidPrice(prices, BurntPageId);
+
+            // Burnt pages: 20 charges per page, 1 charge per cast
+            double pagesPerHour = CastsPerHour / 20.0;
+
             double suppliesPerHour =
-                (prayerPrice * PrayerPotionsPerHr) +
-                (scPrice * SuperCombatsPerHr)
-                +500000;
+                (prayerRegenPrice * PrayerRegenPotionsPerHr) +
+                (prayerPotPrice * PrayerPotionsPerHr) +
+                (goadingPrice * GoadingPotionsPerHr) +
+                (extendedSuperAntifirePrice * ExtendedSuperAntifirePotionsPerHr) +
+                (wrathRunePrice * CastsPerHour)+
+                (burntPagePrice * pagesPerHour);
 
             // ---------- 3) Profit ----------
             const double geTax = 0.02; // apply to drop revenue only
@@ -96,11 +107,6 @@ namespace HerbloreCalculator.Services
             ConsoleHelper.SetColor(profitPerAccount);
             Console.WriteLine($"{L("Profit/hour per account:")}{OP(false)}{GP(profitPerAccount)}");
             Console.ResetColor();
-
-            ConsoleHelper.SetColor(profitAllAccounts);
-            Console.WriteLine($"{L("Estimated profit/hour (all):")}{OP(false)}{GP(profitAllAccounts)}");
-            Console.ResetColor();
-
             Console.WriteLine();
         }
 
