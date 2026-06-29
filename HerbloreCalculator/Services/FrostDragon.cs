@@ -9,6 +9,7 @@ namespace HerbloreCalculator.Services
     {
         // ---------- Config ----------
         public static int KillsPerHour = 148;
+        public static bool IsUsingTomeOfFire = true;
         public static int AccountsRun = 1;
 
         //supplies
@@ -38,7 +39,7 @@ namespace HerbloreCalculator.Services
         // Tweak as desired to match your preferred source.
         private static readonly Dictionary<int, Drop> Drops = new()
         {
-            { DragonMetalSheetId,new Drop("Dragon metal sheet",1.0/180.0, 1) },
+            { DragonMetalSheetId,new Drop("Dragon metal sheet",1.0/200.0, 1) },
             { DragonNailsId,     new Drop("Dragon nails",1.0/65.0, 8) },
             { RuneCannonballsId, new Drop("Rune cannonball",1.0/32.5, 27) },
             { DragonCannonballsId,new Drop("Dragon cannonball",1.0/65.0, 16) },
@@ -71,17 +72,30 @@ namespace HerbloreCalculator.Services
 
             // Burnt pages: 20 charges per page, 1 charge per cast
             double pagesPerHour = CastsPerHour / 20.0;
+            double suppliesPerHour;
+            if (IsUsingTomeOfFire)
+            {
+                suppliesPerHour =
+                        (prayerRegenPrice * PrayerRegenPotionsPerHr) +
+                        (prayerPotPrice * PrayerPotionsPerHr) +
+                        (goadingPrice * GoadingPotionsPerHr) +
+                        (extendedSuperAntifirePrice * ExtendedSuperAntifirePotionsPerHr) +
+                        (wrathRunePrice * CastsPerHour) +
+                        (burntPagePrice * pagesPerHour);
+            }
+            else
+            {
+                suppliesPerHour =
+                        (prayerRegenPrice * PrayerRegenPotionsPerHr) +
+                        (prayerPotPrice * PrayerPotionsPerHr) +
+                        (goadingPrice * GoadingPotionsPerHr) +
+                        (extendedSuperAntifirePrice * ExtendedSuperAntifirePotionsPerHr) +
+                        (wrathRunePrice * CastsPerHour);
+            }
 
-            double suppliesPerHour =
-                (prayerRegenPrice * PrayerRegenPotionsPerHr) +
-                (prayerPotPrice * PrayerPotionsPerHr) +
-                (goadingPrice * GoadingPotionsPerHr) +
-                (extendedSuperAntifirePrice * ExtendedSuperAntifirePotionsPerHr) +
-                (wrathRunePrice * CastsPerHour)+
-                (burntPagePrice * pagesPerHour);
 
-            // ---------- 3) Profit ----------
-            const double geTax = 0.02; // apply to drop revenue only
+                // ---------- 3) Profit ----------
+                const double geTax = 0.02; // apply to drop revenue only
             double dropsAfterTaxPerAcct = dropsGpPerHourGross * (1 - geTax);
             double profitPerAccount = dropsAfterTaxPerAcct - suppliesPerHour;
             double profitAllAccounts = profitPerAccount * AccountsRun;

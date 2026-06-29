@@ -16,6 +16,9 @@ namespace HerbloreCalculator
         private const int RefreshSeconds = 60;
         private const int ChemAmuletId = 21163;
         private const int VyreDefaultKillsPerHour = 102;
+        private const int FrostKphWithTome = 148;
+        private const int FrostKphWithoutTome = 136;
+
 
         private static readonly List<(int Id, string Name)> TrackedItems = new()
         {
@@ -45,6 +48,13 @@ namespace HerbloreCalculator
                 Console.WriteLine($"Mode: {Calculator.Mode}   (1 = Flow / 2 = Normal / 3 = Fast | G = History | R = Refresh | Q = Quit)");
                 Console.WriteLine();
 
+                // show Frost Dragon Tome status
+                Console.WriteLine(
+                    "Frost dragon Tome of Fire: " +
+                    (FrostDragon.IsUsingTomeOfFire
+                        ? "ON (" + FrostKphWithTome + " kph)"
+                        : "OFF (" + FrostKphWithoutTome + " kph)") +
+                    "   (T = toggle)\n");
                 // 1) Hiscore XP
                 var currentXp = await HiscoreFetcher.GetHerbloreXpAsync(Rsn);
                 double remainingXp = TargetXp;
@@ -104,9 +114,10 @@ namespace HerbloreCalculator
                         Console.WriteLine($"{Name,-22} {"n/a",15}   (no price)");
                 }
                 Console.WriteLine();
+                // turned off
+                //FrostDragon.KillsPerHour = FrostDragon.IsUsingTomeOfFire ? FrostKphWithTome : FrostKphWithoutTome;
+                //FrostDragon.DisplayReport(prices);
 
-                FrostDragon.KillsPerHour = FrostDragon.KillsPerHour;
-                FrostDragon.DisplayReport(prices);
                 // 6) Vyrewatch / Zulrah
                 Vyrewatch.KillsPerHour = VyreDefaultKillsPerHour;
                 Vyrewatch.DisplayReport(prices);
@@ -146,7 +157,13 @@ namespace HerbloreCalculator
                                 return true;
                             case ConsoleKey.Q:
                                 return false;
+
+                            case ConsoleKey.T:
+                                FrostDragon.IsUsingTomeOfFire = !FrostDragon.IsUsingTomeOfFire;
+                                FrostDragon.KillsPerHour = FrostDragon.IsUsingTomeOfFire ? FrostKphWithTome : FrostKphWithoutTome;
+                                return true;
                         }
+
                     }
                     await Task.Delay(100);
                 }
