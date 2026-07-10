@@ -94,7 +94,10 @@ namespace HerbloreCalculator.Services
             Console.WriteLine($"{L("Accounts played:")}{OP(false)}{NUM(AccountsRun)}");
             Console.WriteLine();
 
-            Console.WriteLine($"{L("Supplies/hour:")}{OP(true)}{GP(suppliesPerHour)}");
+            Console.WriteLine($"{L("Supplies/hour per account:")}{OP(true)}{GP(suppliesPerHour)}");
+            Console.WriteLine(new string('-', labelW + opW + valueW + 3));
+
+            Console.WriteLine($"{L("Supplies/hour total:")}{OP(true)}{GP(suppliesPerHour * AccountsRun)}");
             Console.WriteLine(new string('-', labelW + opW + valueW + 3));
 
             ConsoleHelper.SetColor(profitPerAccount);
